@@ -1,0 +1,6 @@
+#groqai>=0.30.0
+langchain-groq
+langchain-core
+python-dotenv
+langchain_community
+flask

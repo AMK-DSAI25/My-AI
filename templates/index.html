@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QuickMine AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="chat-container">
+        <h1>🤖 QuickMine AI</h1>
+        <div id="chat-box"></div>
+        <div class="input-container">
+            <input type="text" id="user_input" placeholder="Ask me anything...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+    const input = document.getElementById("user_input");
+    const chatBox = document.getElementById("chat-box");
+    let conversationHistory = [];
+
+    input.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    });
+
+    function appendMessage(sender, text) {
+        const messageDiv = document.createElement("div");
+        messageDiv.classList.add("message", sender);
+        messageDiv.innerText = text;
+        chatBox.appendChild(messageDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage() {
+        const userText = input.value.trim();
+        if (!userText) return;
+
+        appendMessage("user", userText);
+        conversationHistory.push({ role: "user", content: userText });
+        input.value = "";
+
+        fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ history: conversationHistory })
+        })
+        .then(response => response.json())
+        .then(data => {
+            appendMessage("bot", data.reply);
+            conversationHistory.push({ role: "assistant", content: data.reply });
+        });
+    }
+</script>
+</body>
+</html>
